@@ -1,0 +1,12 @@
+# secrets: never commit (DATABASE_URL holds the Neon password)
+.env
+
+# original instructor files: keep local, never commit
+/Originals/
+
+# local environments and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.mypy_cache/
+.DS_Store
