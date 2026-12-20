@@ -1,0 +1,5 @@
+# AI-assisted (Claude): Path A schedule (root crontab on the VM, installed with: sudo crontab deploy/crontab.txt)
+# The VM clock is set to Montréal time (sudo timedatectl set-timezone America/Toronto), so 06:15 is local time.
+# The 1st of every month at 06:15. The season/month are fixed to the demo month (July 2021), because only the
+# 2021 file is in the bucket; in production they would be the previous month.
+15 6 1 * * /opt/mobilite/deploy/run.sh --season 2021 --month 7 >> /var/log/mobilite/cron.log 2>&1

@@ -1,0 +1,17 @@
+# secrets: never commit (create .env from .env.example)
+.env
+.env.*
+!.env.example
+
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# data: raw BIXI files are several GB and are re-downloadable; silver/gold are rebuilt by the pipeline
+data/
+
+# my own plain-language rewrite of the brief (not a deliverable)
+docs/Sprint2_Brief_Plain_Language.pdf

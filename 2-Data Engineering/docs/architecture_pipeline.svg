@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 700" width="1160" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <!-- AI-assisted (Claude): Sprint 2 architecture, Mobilité Montréal BIXI + weather pipeline (Ka Ho Chan) -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a4f5c"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #8a8f9c; stroke-width: 1.3; rx: 8; }
+      .title { font-weight: 600; font-size: 14px; fill: #1f2330; }
+      .small { font-size: 12px; fill: #3d4250; }
+      .mono { font-family: Consolas, Menlo, monospace; font-size: 12px; fill: #3d4250; }
+      .layer { font-weight: 700; font-size: 15px; fill: #ffffff; }
+      .flow { stroke: #4a4f5c; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #4a4f5c; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrow); }
+      .label { font-size: 11px; fill: #4a4f5c; font-style: italic; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="700" fill="#f7f7f5"/>
+  <text x="20" y="32" font-size="19" font-weight="700" fill="#1f2330">Mobilité Montréal: BIXI + weather monthly batch pipeline</text>
+  <text x="20" y="52" class="small">sources → bronze → silver → gold → consumers · one command per month: python -m src.run_pipeline --season YYYY --month MM (exit 0 ok, 1 stopped)</text>
+
+  <!-- layer headers -->
+  <rect x="20"  y="70" width="190" height="28" rx="6" fill="#5d6270"/><text x="115" y="89" class="layer" text-anchor="middle">Sources</text>
+  <rect x="240" y="70" width="210" height="28" rx="6" fill="#a0612a"/><text x="345" y="89" class="layer" text-anchor="middle">Bronze (as received)</text>
+  <rect x="480" y="70" width="200" height="28" rx="6" fill="#6f7b88"/><text x="580" y="89" class="layer" text-anchor="middle">Silver (uniform, checked)</text>
+  <rect x="710" y="70" width="220" height="28" rx="6" fill="#b08a12"/><text x="820" y="89" class="layer" text-anchor="middle">Gold (Neon PostgreSQL)</text>
+  <rect x="960" y="70" width="180" height="28" rx="6" fill="#2f6f8f"/><text x="1050" y="89" class="layer" text-anchor="middle">Consumers</text>
+
+  <!-- sources -->
+  <rect class="box" x="20" y="110" width="190" height="100"/>
+  <text x="32" y="133" class="title">BIXI open data</text>
+  <text x="32" y="153" class="small">yearly CSV, 3 formats:</text>
+  <text x="32" y="170" class="small">2014–20 · 2021 · 2022+</text>
+  <text x="32" y="195" class="small">CC BY 4.0</text>
+
+  <rect class="box" x="20" y="250" width="190" height="100"/>
+  <text x="32" y="273" class="title">Open-Meteo archive</text>
+  <text x="32" y="293" class="small">hourly JSON, one call</text>
+  <text x="32" y="310" class="small">per month (fixed GMT-5)</text>
+  <text x="32" y="335" class="small">CC BY 4.0</text>
+
+  <!-- bronze -->
+  <rect class="box" x="240" y="110" width="210" height="100"/>
+  <text x="252" y="133" class="title">Raw files</text>
+  <text x="252" y="153" class="small">GCS bucket on GCP,</text>
+  <text x="252" y="170" class="small">data/bronze/ locally</text>
+  <text x="252" y="195" class="small">byte for byte, never edited</text>
+
+  <rect class="box" x="240" y="235" width="210" height="175"/>
+  <text x="252" y="258" class="title">MongoDB Atlas</text>
+  <text x="252" y="280" class="mono">file_manifest</text><text x="360" y="280" class="small">sha256, era</text>
+  <text x="252" y="300" class="mono">weather_raw</text><text x="360" y="300" class="small">API JSON</text>
+  <text x="252" y="320" class="mono">pipeline_runs</text><text x="360" y="320" class="small">run log</text>
+  <text x="252" y="340" class="mono">dq_results</text><text x="360" y="340" class="small">cleaning log</text>
+  <text x="252" y="360" class="mono">drift_reports</text><text x="360" y="360" class="small">PSI, KS</text>
+  <text x="252" y="392" class="small">documents only, no rides</text>
+
+  <!-- silver -->
+  <rect class="box" x="480" y="110" width="200" height="110"/>
+  <text x="492" y="133" class="title">Schema registry</text>
+  <text x="492" y="153" class="small">header fingerprint →</text>
+  <text x="492" y="170" class="small">era_a / era_b / era_c adapter</text>
+  <text x="492" y="195" class="small">unknown header → STOP</text>
+  <text x="492" y="210" class="small">(SchemaDriftError, exit 1)</text>
+
+  <rect class="box" x="480" y="245" width="200" height="165"/>
+  <text x="492" y="268" class="title">Parquet</text>
+  <text x="492" y="288" class="mono">season=YYYY/month=MM</text>
+  <text x="492" y="310" class="small">cleaning rules, each counted</text>
+  <text x="492" y="328" class="small">pandera gates → STOP</text>
+  <text x="492" y="346" class="small">share thresholds → warning</text>
+  <text x="492" y="368" class="mono">rejected/</text><text x="562" y="368" class="small">quarantine</text>
+  <text x="492" y="390" class="small">weather: 1 row per hour</text>
+
+  <!-- gold -->
+  <rect class="box" x="710" y="110" width="220" height="150"/>
+  <text x="722" y="133" class="title">gold.*  (marts)</text>
+  <text x="722" y="155" class="mono">daily_rides</text>
+  <text x="722" y="173" class="mono">hourly_profile</text>
+  <text x="722" y="191" class="mono">station_day</text>
+  <text x="722" y="209" class="mono">weather_daily</text>
+  <text x="722" y="227" class="mono">weather_hourly</text>
+  <text x="722" y="250" class="small">delete-insert by (season, month)</text>
+
+  <rect class="box" x="710" y="285" width="220" height="125"/>
+  <text x="722" y="308" class="title">ops.*  (operations)</text>
+  <text x="722" y="330" class="mono">schema_registry</text>
+  <text x="722" y="348" class="mono">dq_results</text>
+  <text x="722" y="366" class="mono">drift_report</text>
+  <text x="722" y="395" class="small">upsert on key + source_doc_id</text>
+
+  <!-- consumers -->
+  <rect class="box" x="960" y="110" width="180" height="85"/>
+  <text x="972" y="133" class="title">City mobility team</text>
+  <text x="972" y="153" class="small">analysts, dashboards</text>
+  <text x="972" y="170" class="small">(read-only role)</text>
+
+  <rect class="box" x="960" y="215" width="180" height="85"/>
+  <text x="972" y="238" class="title">Sprint 3</text>
+  <text x="972" y="258" class="small">feature store for</text>
+  <text x="972" y="275" class="small">demand forecasting</text>
+
+  <rect class="box" x="960" y="320" width="180" height="90"/>
+  <text x="972" y="343" class="title">Data engineer</text>
+  <text x="972" y="363" class="small">incident review,</text>
+  <text x="972" y="380" class="small">drift flags and owners</text>
+
+  <!-- flows -->
+  <path class="flow" d="M210,160 L238,160"/>
+  <path class="flow" d="M210,300 L238,300"/>
+  <path class="flow" d="M450,160 L478,160"/>
+  <path class="flow" d="M580,220 L580,243"/>
+  <path class="flow" d="M450,300 L478,300"/>
+  <text x="452" y="292" class="label">weather</text>
+  <path class="flow" d="M680,300 L695,300 L695,185 L708,185"/>
+  <path class="flow" d="M930,152 L958,152"/>
+  <path class="flow" d="M930,240 L958,258"/>
+  <path class="flow" d="M930,365 L958,365"/>
+  <!-- step 6: Mongo documents to Postgres rows -->
+  <path class="dash" d="M345,410 L345,432 L820,432 L820,412"/>
+  <text x="360" y="450" class="label">roadmap step 6: Mongo documents → typed, keyed rows (weather_raw → gold.weather_hourly, file_manifest → ops.schema_registry, dq_results → ops.dq_results)</text>
+
+  <!-- orchestration band -->
+  <rect x="20" y="460" width="1120" height="220" rx="10" fill="#ffffff" stroke="#5d6270" stroke-width="1.5"/>
+  <text x="36" y="486" class="title">Orchestration, secrets and monitoring (GCP, northamerica-northeast1)</text>
+
+  <rect class="box" x="36" y="500" width="350" height="80"/>
+  <text x="48" y="522" class="title">Path B: Cloud Scheduler → Cloud Run Job</text>
+  <text x="48" y="542" class="small">cron "15 6 1 * *" America/Toronto → runs the</text>
+  <text x="48" y="560" class="small">Docker image once (8 GiB), scales to zero after</text>
+
+  <rect class="box" x="404" y="500" width="350" height="80"/>
+  <text x="416" y="522" class="title">Path A: cron on a Compute Engine VM</text>
+  <text x="416" y="542" class="small">no Docker: venv + deploy/run.sh, same schedule;</text>
+  <text x="416" y="560" class="small">the VM runs (and costs) all month</text>
+
+  <rect class="box" x="772" y="500" width="352" height="80"/>
+  <text x="784" y="522" class="title">Secret Manager</text>
+  <text x="784" y="542" class="small">MONGODB_URI, DATABASE_URL, MONGO_DB read at run</text>
+  <text x="784" y="560" class="small">time; never in code, image, notebook or disk</text>
+
+  <rect class="box" x="36" y="592" width="1088" height="74"/>
+  <text x="48" y="614" class="title">Monitoring</text>
+  <text x="48" y="634" class="small">exit code 1 (schema drift or failed gate) → execution marked failed in Cloud Run / non-zero line in cron.log · every step logged in pipeline_runs ·</text>
+  <text x="48" y="652" class="small">cleaning counts and warnings in dq_results / ops.dq_results · drift flags (PSI 0.10 moderate, 0.25 major) in ops.drift_report with an owner</text>
+</svg>
